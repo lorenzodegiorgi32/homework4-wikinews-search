@@ -1,0 +1,29 @@
+# Parsing & data handling
+beautifulsoup4==4.13.3
+lxml==5.3.1
+pandas==2.2.3
+requests==2.32.3
+
+# Search engine client (pinned to ES 8.x)
+elasticsearch==8.17.2
+
+# API & Web
+fastapi==0.115.11
+uvicorn[standard]==0.34.0
+pydantic==2.10.6
+
+# Testing
+pytest==8.3.5
+pytest-cov==6.0.0
+httpx==0.28.1
+
+# Evaluation & stats
+ranx==0.3.20
+scipy==1.15.2
+matplotlib==3.10.1
+numpy==2.2.3
+
+# Hybrid & dense retrieval
+sentence-transformers==3.4.1
+tqdm==4.70.1
+

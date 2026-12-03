@@ -1,0 +1,10 @@
+config,vs_baseline,mean_diff_ndcg10,paired_t_stat,paired_t_pvalue,wilcoxon_pvalue,significant_0_05
+standard_title3_body,italian_title1_body,-0.0682,-1.5489,0.128577,0.083555,False
+italian_body_only,italian_title1_body,-0.0768,-3.3848,0.001508,0.002216,True
+italian_title2_body,italian_title1_body,-0.0133,-0.3815,0.704635,0.711526,False
+italian_title3_body,italian_title1_body,-0.0227,-0.5629,0.57633,0.481831,False
+italian_title5_body,italian_title1_body,-0.0226,-0.5604,0.578047,0.481831,False
+italian_title3_no_phrase,italian_title1_body,-0.0332,-0.8084,0.423184,0.302282,False
+italian_title3_fuzzy,italian_title1_body,-0.0582,-1.3506,0.183726,0.214996,False
+dense_e5_small,italian_title1_body,-0.0735,-2.0701,0.044347,0.046116,True
+hybrid_bm25_e5_rrf,italian_title1_body,0.0649,2.9542,0.005018,0.002492,True

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validazione Gold Set — it.wikinews</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F7F7F5;
+      --surface: #FFFFFF;
+      --text: #171717;
+      --muted: #666666;
+      --border: #E5E5E5;
+      --border-strong: #D4D4D4;
+      --divider: #EAEAEA;
+      --accent: #171717;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0 0.9rem;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.8rem;
+    }
+    .title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .back-link {
+      font-family: var(--font-mono);
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+    .back-link:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+    .session-badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.14rem 0.5rem;
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 500;
+    }
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 0.5rem;
+    }
+    .nav-bar select {
+      flex: 1 1 320px;
+      min-width: 0;
+      padding: 0.44rem 0.65rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+    .nav-bar select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .nav-btn {
+      padding: 0.44rem 0.85rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 0.78rem;
+      transition: border-color 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .sub-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .query-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .type-badge {
+      background: #EFEFED;
+      color: #404040;
+      padding: 0.08rem 0.42rem;
+      border-radius: 2px;
+      font-size: 0.72rem;
+      font-weight: 500;
+    }
+    .filter-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .filter-label input[type="checkbox"] {
+      accent-color: var(--accent);
+    }
+    main {
+      padding: 1.5rem 0 4rem;
+    }
+    #docs-list:not(:empty) {
+      border-top: 1px solid var(--divider);
+    }
+    #docs-list > p {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--muted);
+      padding: 1.5rem 0;
+      margin: 0;
+    }
+    .doc-card {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--divider);
+      border-radius: 0;
+      padding: 1.35rem 0;
+      margin: 0;
+    }
+    .doc-title {
+      margin: 0 0 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+    }
+    .doc-title a {
+      color: var(--text);
+      text-decoration: none;
+    }
+    .doc-title a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+    .id-pill {
+      background: #EFEFED;
+      color: #404040;
+      padding: 0.08rem 0.42rem;
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+    }
+    .doc-snippet {
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      line-height: 1.62;
+      color: #262626;
+      margin-bottom: 0.85rem;
+    }
+    .judge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .rel-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 0.32rem 0.72rem;
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .rel-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .rel-btn.active[data-rel="0"] {
+      background: #EAEAEA;
+      color: #525252;
+      border-color: #A3A3A3;
+      text-decoration: line-through;
+    }
+    .rel-btn.active[data-rel="1"] {
+      background: #FEF3C7;
+      color: #171717;
+      border-color: #D97706;
+    }
+    .rel-btn.active[data-rel="2"] {
+      background: #171717;
+      color: #FFFFFF;
+      border-color: #171717;
+    }
+    .save-feedback {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #15803D;
+      margin-left: 0.45rem;
+    }
+    .save-feedback.error {
+      color: #991B1B;
+    }
+    .error-banner {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      background: #FEF2F2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
+      padding: 0.75rem 1rem;
+      border-radius: 2px;
+      margin-bottom: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="top-bar">
+        <div class="title-wrap">
+          <h1>Validazione Gold Set</h1>
+          <a class="back-link" href="/">← ricerca</a>
+        </div>
+        <span id="session-counter" class="session-badge">0 modifiche salvate</span>
+      </div>
+
+      <div class="nav-bar">
+        <button id="prev-q" class="nav-btn" type="button">← Precedente</button>
+        <select id="query-select" aria-label="Seleziona query"></select>
+        <button id="next-q" class="nav-btn" type="button">Successiva →</button>
+      </div>
+
+      <div class="sub-controls">
+        <div id="query-meta" class="query-meta"></div>
+        <label class="filter-label">
+          <input id="only-relevant" type="checkbox" />
+          Mostra solo giudizio 1 o 2
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="error-box" class="error-banner" hidden></div>
+    <div id="docs-list"></div>
+  </main>
+
+  <script>
+    const REL_OPTIONS = [
+      { value: 0, label: "0 · Non rilevante" },
+      { value: 1, label: "1 · Parziale" },
+      { value: 2, label: "2 · Molto rilevante" },
+    ];
+
+    const querySelect = document.getElementById("query-select");
+    const prevBtn = document.getElementById("prev-q");
+    const nextBtn = document.getElementById("next-q");
+    const queryMetaEl = document.getElementById("query-meta");
+    const onlyRelevantEl = document.getElementById("only-relevant");
+    const sessionCounterEl = document.getElementById("session-counter");
+    const errorBox = document.getElementById("error-box");
+    const docsListEl = document.getElementById("docs-list");
+
+    let queriesData = [];
+    let currentIdx = 0;
+    let sessionEdits = 0;
+
+    function safeUrl(url) {
+      if (typeof url === "string" && (url.startsWith("https://") || url.startsWith("http://"))) {
+        return url;
+      }
+      return "";
+    }
+
+    function updateCounter() {
+      const suffix = sessionEdits === 1 ? "modifica salvata" : "modifiche salvate";
+      sessionCounterEl.textContent = `${sessionEdits} ${suffix}`;
+    }
+
+    function populateSelect() {
+      querySelect.innerHTML = "";
+      queriesData.forEach((q, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `Q${idx + 1} · ${q.query} [${q.type}] (${q.documents.length} doc)`;
+        querySelect.appendChild(opt);
+      });
+    }
+
+    function renderCurrentQuery() {
+      if (!queriesData.length) {
+        docsListEl.innerHTML = "<p>Nessuna query trovata in eval/gold.jsonl.</p>";
+        return;
+      }
+
+      const q = queriesData[currentIdx];
+      querySelect.value = String(currentIdx);
+      prevBtn.disabled = currentIdx <= 0;
+      nextBtn.disabled = currentIdx >= queriesData.length - 1;
+
+      const c2 = q.documents.filter((d) => d.relevance === 2).length;
+      const c1 = q.documents.filter((d) => d.relevance === 1).length;
+      const c0 = q.documents.filter((d) => d.relevance === 0).length;
+
+      queryMetaEl.innerHTML = "";
+      const typeBadge = document.createElement("span");
+      typeBadge.className = "type-badge";
+      typeBadge.textContent = q.type || "n.d.";
+      queryMetaEl.appendChild(typeBadge);
+
+      const statsSpan = document.createElement("span");
+      statsSpan.textContent = `Query: "${q.query}" · Totale: ${q.documents.length} (2: ${c2}, 1: ${c1}, 0: ${c0})`;
+      queryMetaEl.appendChild(statsSpan);
+
+      const visibleDocs = onlyRelevantEl.checked
+        ? q.documents.filter((d) => d.relevance === 1 || d.relevance === 2)
+        : q.documents;
+
+      docsListEl.innerHTML = "";
+      if (!visibleDocs.length) {
+        docsListEl.innerHTML = "<p>Nessun documento corrisponde al filtro attivo.</p>";
+        return;
+      }
+
+      for (const doc of visibleDocs) {
+        const card = document.createElement("article");
+        card.className = "doc-card";
+
+        const titleH2 = document.createElement("h2");
+        titleH2.className = "doc-title";
+        const validUrl = safeUrl(doc.url);
+        if (validUrl) {
+          const a = document.createElement("a");
+          a.href = validUrl;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = doc.title;
+          titleH2.appendChild(a);
+        } else {
+          titleH2.textContent = doc.title;
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "doc-meta";
+        const idPill = document.createElement("span");
+        idPill.className = "id-pill";
+        idPill.textContent = `doc_id: ${doc.doc_id}`;
+        meta.appendChild(idPill);
+
+        const dateSpan = document.createElement("span");
+        dateSpan.textContent = doc.date || "Data n.d.";
+        meta.appendChild(dateSpan);
+
+        const snippet = document.createElement("div");
+        snippet.className = "doc-snippet";
+        snippet.textContent = doc.snippet || "(Anteprima testo non disponibile)";
+
+        const judgeRow = document.createElement("div");
+        judgeRow.className = "judge-row";
+        const feedback = document.createElement("span");
+        feedback.className = "save-feedback";
+
+        const btns = REL_OPTIONS.map((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "rel-btn" + (doc.relevance === opt.value ? " active" : "");
+          btn.dataset.rel = String(opt.value);
+          btn.textContent = opt.label;
+          btn.addEventListener("click", async () => {
+            const prevRel = doc.relevance;
+            doc.relevance = opt.value;
+            btns.forEach((b) => b.classList.toggle("active", b === btn));
+            feedback.classList.remove("error");
+            feedback.textContent = "Salvataggio...";
+
+            try {
+              const res = await fetch("/api/eval/gold", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  query_index: q.query_index,
+                  doc_id: doc.doc_id,
+                  relevance: opt.value,
+                }),
+              });
+              const body = await res.json();
+              if (!res.ok || !body.updated) {
+                throw new Error(body.detail || "Errore durante il salvataggio");
+              }
+              if (prevRel !== opt.value) {
+                sessionEdits += 1;
+                updateCounter();
+              }
+              feedback.textContent = "Salvato ✓";
+              if (onlyRelevantEl.checked && opt.value === 0) {
+                renderCurrentQuery();
+              } else {
+                const n2 = q.documents.filter((d) => d.relevance === 2).length;
+                const n1 = q.documents.filter((d) => d.relevance === 1).length;
+                const n0 = q.documents.filter((d) => d.relevance === 0).length;
+                statsSpan.textContent = `Query: "${q.query}" · Totale: ${q.documents.length} (2: ${n2}, 1: ${n1}, 0: ${n0})`;
+              }
+            } catch (err) {
+              doc.relevance = prevRel;
+              btns.forEach((b) => b.classList.toggle("active", Number(b.dataset.rel) === prevRel));
+              feedback.classList.add("error");
+              feedback.textContent = `Errore: ${err.message}`;
+            }
+          });
+          judgeRow.appendChild(btn);
+          return btn;
+        });
+
+        judgeRow.appendChild(feedback);
+
+        card.appendChild(titleH2);
+        card.appendChild(meta);
+        card.appendChild(snippet);
+        card.appendChild(judgeRow);
+        docsListEl.appendChild(card);
+      }
+    }
+
+    async function loadGold() {
+      errorBox.hidden = true;
+      try {
+        const res = await fetch("/api/eval/gold");
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Impossibile caricare il gold set");
+        }
+        queriesData = data.queries || [];
+        currentIdx = 0;
+        populateSelect();
+        renderCurrentQuery();
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.hidden = false;
+      }
+    }
+
+    querySelect.addEventListener("change", () => {
+      currentIdx = Number(querySelect.value) || 0;
+      renderCurrentQuery();
+    });
+    prevBtn.addEventListener("click", () => {
+      if (currentIdx > 0) {
+        currentIdx -= 1;
+        renderCurrentQuery();
+      }
+    });
+    nextBtn.addEventListener("click", () => {
+      if (currentIdx < queriesData.length - 1) {
+        currentIdx += 1;
+        renderCurrentQuery();
+      }
+    });
+    onlyRelevantEl.addEventListener("change", renderCurrentQuery);
+
+    loadGold();
+  </script>
+</body>
+</html>

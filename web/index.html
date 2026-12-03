@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>it.wikinews Search</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F7F7F5;
+      --surface: #FFFFFF;
+      --text: #171717;
+      --muted: #666666;
+      --border: #E5E5E5;
+      --border-strong: #D4D4D4;
+      --divider: #EAEAEA;
+      --accent: #171717;
+      --mark-bg: #FEF3C7;
+      --mark-text: #171717;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1.15rem 0;
+      background: var(--bg);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .header-right {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .eval-link {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .eval-link:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.12rem 0.45rem;
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .status-badge.mode {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .status-badge.latency {
+      color: var(--text);
+    }
+    .status-badge.breakdown {
+      background: transparent;
+      border-color: transparent;
+      padding-left: 0.15rem;
+      padding-right: 0;
+    }
+    main {
+      padding: 2.25rem 0 4rem;
+    }
+    .search-section {
+      margin-bottom: 1.75rem;
+    }
+    .search-bar {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      transition: border-color 0.15s;
+    }
+    .search-bar:focus-within {
+      border-color: var(--accent);
+    }
+    .search-bar input[type="text"] {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 0.78rem 0.95rem;
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      border: none;
+      background: transparent;
+      color: var(--text);
+    }
+    .search-bar input[type="text"]::placeholder {
+      color: #999999;
+    }
+    .search-bar input[type="text"]:focus {
+      outline: none;
+    }
+    .search-bar button {
+      padding: 0.78rem 1.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-left: 1px solid var(--accent);
+      border-radius: 0 1px 1px 0;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .search-bar button:hover {
+      opacity: 0.86;
+    }
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+    }
+    .mode-switcher {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 2px;
+      border-radius: 2px;
+      gap: 2px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 0.32rem 0.72rem;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .mode-btn:hover {
+      color: var(--text);
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .filters-disclosure {
+      margin-left: auto;
+    }
+    .filters-summary {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      padding: 0.32rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background: var(--surface);
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .filters-summary::-webkit-details-marker {
+      display: none;
+    }
+    .filters-summary::before {
+      content: "+";
+      font-weight: 600;
+    }
+    .filters-disclosure[open] .filters-summary {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .filters-disclosure[open] .filters-summary::before {
+      content: "−";
+    }
+    .filters-panel {
+      margin-top: 0.75rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+    }
+    .filters {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+    .filters label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .filters select,
+    .filters input[type="date"] {
+      padding: 0.32rem 0.5rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+    .filters select:focus,
+    .filters input[type="date"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .filters input[type="checkbox"] {
+      accent-color: var(--accent);
+    }
+    .examples-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .example-chip {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 0.2rem 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .example-chip:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    #results:not(:empty) {
+      border-top: 1px solid var(--divider);
+    }
+    #results > p {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding: 1.5rem 0;
+      margin: 0;
+    }
+    .result-card {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--divider);
+      border-radius: 0;
+      padding: 1.35rem 0;
+      margin: 0;
+    }
+    .result-title {
+      margin: 0 0 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 1.04rem;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+    }
+    .result-title a {
+      color: var(--text);
+      text-decoration: none;
+    }
+    .result-title a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .result-info {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    .result-info > span + span::before {
+      content: "·";
+      margin-right: 0.45rem;
+      color: #CCCCCC;
+    }
+    .badge {
+      background: #EFEFED;
+      color: #404040;
+      padding: 0.08rem 0.4rem;
+      border-radius: 2px;
+      font-size: 0.72rem;
+      font-weight: 500;
+    }
+    .badge::before {
+      display: none;
+    }
+    .source-link {
+      margin-left: auto;
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .source-link:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+    .snippet {
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      line-height: 1.62;
+      color: #262626;
+    }
+    mark {
+      background: var(--mark-bg);
+      color: var(--mark-text);
+      font-weight: 500;
+      padding: 0.02rem 0.18rem;
+      border-radius: 2px;
+    }
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .pagination button {
+      padding: 0.42rem 0.9rem;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 2px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+    .pagination button:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+    .pagination button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .error {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      background: #FEF2F2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
+      padding: 0.75rem 1rem;
+      border-radius: 2px;
+      margin-bottom: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <h1>Ricerca News — it.wikinews.org</h1>
+        <div class="header-right">
+          <div id="status" class="status-bar"></div>
+          <a class="eval-link" href="/admin/eval">eval ↗</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="search-section">
+      <form id="search-form">
+        <div class="search-bar">
+          <input id="q" type="text" placeholder='Cerca notizie (es. cambiamento climatico o "stazione spaziale internazionale")...' />
+          <button type="submit">Cerca</button>
+        </div>
+
+        <div class="controls-row">
+          <div id="mode-switcher" class="mode-switcher" role="radiogroup" aria-label="Modalità di ricerca">
+            <button type="button" class="mode-btn" data-mode="bm25" aria-checked="false">BM25</button>
+            <button type="button" class="mode-btn" data-mode="dense" aria-checked="false">Dense (E5-small)</button>
+            <button type="button" class="mode-btn active" data-mode="hybrid" aria-checked="true">Hybrid (RRF)</button>
+          </div>
+
+          <details class="filters-disclosure">
+            <summary class="filters-summary">Filtri</summary>
+            <div class="filters-panel">
+              <div class="filters">
+                <label>
+                  Categoria:
+                  <select id="category">
+                    <option value="">Tutte</option>
+                  </select>
+                </label>
+                <label>
+                  Da:
+                  <input id="from" type="date" />
+                </label>
+                <label>
+                  A:
+                  <input id="to" type="date" />
+                </label>
+                <label>
+                  <input id="fuzzy" type="checkbox" />
+                  Tolleranza errori (fuzzy)
+                </label>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="examples-row">
+          <span>Esempi:</span>
+          <button type="button" class="example-chip" data-query="cambiamento climatico">cambiamento climatico</button>
+          <button type="button" class="example-chip" data-query="intelligenza artificiale">intelligenza artificiale</button>
+          <button type="button" class="example-chip" data-query="ponte Morandi Genova">ponte Morandi Genova</button>
+          <button type="button" class="example-chip" data-query='"stazione spaziale internazionale"'>"stazione spaziale internazionale"</button>
+        </div>
+      </form>
+    </section>
+
+    <div id="error-box" class="error" hidden></div>
+    <div id="results"></div>
+    <div id="pagination" class="pagination" hidden>
+      <button id="prev-btn" type="button">Precedente</button>
+      <span id="page-info"></span>
+      <button id="next-btn" type="button">Successiva</button>
+    </div>
+  </main>
+
+  <script>
+    const MODE_LABELS = {
+      bm25: "BM25",
+      dense: "Dense (E5-small)",
+      hybrid: "Hybrid (RRF)",
+    };
+
+    const form = document.getElementById("search-form");
+    const qInput = document.getElementById("q");
+    const modeButtons = Array.from(document.querySelectorAll(".mode-btn"));
+    const exampleChips = Array.from(document.querySelectorAll(".example-chip"));
+    const categorySelect = document.getElementById("category");
+    const fromInput = document.getElementById("from");
+    const toInput = document.getElementById("to");
+    const fuzzyInput = document.getElementById("fuzzy");
+    const statusEl = document.getElementById("status");
+    const errorEl = document.getElementById("error-box");
+    const resultsEl = document.getElementById("results");
+    const paginationEl = document.getElementById("pagination");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const pageInfoEl = document.getElementById("page-info");
+
+    let currentMode = "hybrid";
+    let currentPage = 1;
+    const pageSize = 10;
+
+    function renderHighlightedHtml(text) {
+      const escaped = String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return escaped
+        .replace(/&lt;mark&gt;/g, "<mark>")
+        .replace(/&lt;\/mark&gt;/g, "</mark>");
+    }
+
+    function safeExternalUrl(url) {
+      if (typeof url === "string" && (url.startsWith("https://") || url.startsWith("http://"))) {
+        return url;
+      }
+      return "#";
+    }
+
+    function setActiveMode(mode) {
+      currentMode = mode;
+      for (const btn of modeButtons) {
+        const isActive = btn.dataset.mode === mode;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-checked", isActive ? "true" : "false");
+      }
+    }
+
+    function renderStatusBadges(data, activeMode) {
+      statusEl.innerHTML = "";
+
+      const modeBadge = document.createElement("span");
+      modeBadge.className = "status-badge mode";
+      modeBadge.textContent = MODE_LABELS[activeMode] || activeMode;
+      statusEl.appendChild(modeBadge);
+
+      const countBadge = document.createElement("span");
+      countBadge.className = "status-badge";
+      countBadge.textContent = `${data.total} risultati`;
+      statusEl.appendChild(countBadge);
+
+      const lat = typeof data.latency_ms === "number" ? data.latency_ms.toFixed(1) : data.took_ms;
+      const latencyBadge = document.createElement("span");
+      latencyBadge.className = "status-badge latency";
+      latencyBadge.textContent = `${lat} ms`;
+      statusEl.appendChild(latencyBadge);
+
+      if (typeof data.es_ms === "number" && typeof data.dense_ms === "number") {
+        const breakdownBadge = document.createElement("span");
+        breakdownBadge.className = "status-badge breakdown";
+        breakdownBadge.textContent = `ES ${data.es_ms.toFixed(1)} ms · Dense ${data.dense_ms.toFixed(1)} ms`;
+        statusEl.appendChild(breakdownBadge);
+      }
+    }
+
+    async function loadCategories() {
+      try {
+        const res = await fetch("/categories?limit=50");
+        if (!res.ok) return;
+        const data = await res.json();
+        for (const cat of data.categories || []) {
+          const opt = document.createElement("option");
+          opt.value = cat.name;
+          opt.textContent = `${cat.name} (${cat.count})`;
+          categorySelect.appendChild(opt);
+        }
+      } catch (_) {}
+    }
+
+    async function runSearch(page = 1) {
+      currentPage = page;
+      errorEl.hidden = true;
+      resultsEl.innerHTML = "";
+      paginationEl.hidden = true;
+
+      const params = new URLSearchParams();
+      params.set("q", qInput.value);
+      params.set("mode", currentMode);
+      params.set("page", String(page));
+      params.set("page_size", String(pageSize));
+      if (categorySelect.value) params.set("category", categorySelect.value);
+      if (fromInput.value) params.set("from", fromInput.value);
+      if (toInput.value) params.set("to", toInput.value);
+      if (fuzzyInput.checked) params.set("fuzziness", "AUTO");
+
+      statusEl.innerHTML = '<span class="status-badge">Ricerca in corso...</span>';
+      try {
+        const res = await fetch(`/search?${params.toString()}`);
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Errore durante la ricerca");
+        }
+
+        const activeMode = data.mode || currentMode;
+        renderStatusBadges(data, activeMode);
+
+        if (!data.results.length) {
+          resultsEl.innerHTML = "<p>Nessun risultato trovato.</p>";
+          return;
+        }
+
+        for (const item of data.results) {
+          const card = document.createElement("article");
+          card.className = "result-card";
+          const articleUrl = safeExternalUrl(item.url);
+
+          const titleH2 = document.createElement("h2");
+          titleH2.className = "result-title";
+          const link = document.createElement("a");
+          link.href = articleUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.innerHTML = renderHighlightedHtml(item.title);
+          titleH2.appendChild(link);
+
+          const info = document.createElement("div");
+          info.className = "result-info";
+          const dateSpan = document.createElement("span");
+          dateSpan.textContent = item.date || "Data n.d.";
+          info.appendChild(dateSpan);
+
+          const scoreSpan = document.createElement("span");
+          scoreSpan.textContent = `Score: ${item.score.toFixed(3)}`;
+          info.appendChild(scoreSpan);
+
+          for (const cat of (item.categories || []).slice(0, 5)) {
+            const badge = document.createElement("span");
+            badge.className = "badge";
+            badge.textContent = cat;
+            info.appendChild(badge);
+          }
+
+          if (articleUrl !== "#") {
+            const extLink = document.createElement("a");
+            extLink.className = "source-link";
+            extLink.href = articleUrl;
+            extLink.target = "_blank";
+            extLink.rel = "noopener noreferrer";
+            extLink.textContent = "it.wikinews.org ↗";
+            info.appendChild(extLink);
+          }
+
+          const snippetDiv = document.createElement("div");
+          snippetDiv.className = "snippet";
+          snippetDiv.innerHTML = renderHighlightedHtml(item.snippet);
+
+          card.appendChild(titleH2);
+          card.appendChild(info);
+          card.appendChild(snippetDiv);
+          resultsEl.appendChild(card);
+        }
+
+        const totalPages = Math.max(1, Math.ceil(data.total / pageSize));
+        pageInfoEl.textContent = `Pagina ${currentPage} di ${totalPages}`;
+        prevBtn.disabled = currentPage <= 1;
+        nextBtn.disabled = currentPage >= totalPages;
+        paginationEl.hidden = totalPages <= 1;
+      } catch (err) {
+        statusEl.innerHTML = "";
+        errorEl.textContent = err.message;
+        errorEl.hidden = false;
+      }
+    }
+
+    for (const btn of modeButtons) {
+      btn.addEventListener("click", () => {
+        setActiveMode(btn.dataset.mode);
+        if (qInput.value.trim() || categorySelect.value || fromInput.value || toInput.value) {
+          runSearch(1);
+        }
+      });
+    }
+
+    for (const chip of exampleChips) {
+      chip.addEventListener("click", () => {
+        qInput.value = chip.dataset.query || "";
+        runSearch(1);
+      });
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      runSearch(1);
+    });
+    prevBtn.addEventListener("click", () => runSearch(currentPage - 1));
+    nextBtn.addEventListener("click", () => runSearch(currentPage + 1));
+
+    loadCategories();
+  </script>
+</body>
+</html>

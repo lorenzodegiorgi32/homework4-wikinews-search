@@ -1,0 +1,6 @@
+query_type,count,italian_title1_body_ndcg10,dense_e5_small_ndcg10,hybrid_bm25_e5_rrf_ndcg10,min_ndcg10,low_score_queries (<0.3),best_config
+argomento,9,0.8132,0.7229,0.8931,0.687,0,hybrid_bm25_e5_rrf
+data,9,0.7548,0.8231,0.8773,0.7595,0,hybrid_bm25_e5_rrf
+evento,9,0.7392,0.7491,0.8254,0.4686,0,hybrid_bm25_e5_rrf
+frase,9,0.7356,0.46,0.715,0.4463,0,italian_title1_body
+nome_proprio,9,0.75,0.6701,0.8065,0.5317,0,hybrid_bm25_e5_rrf

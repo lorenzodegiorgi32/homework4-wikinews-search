@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Data & Dumps (NEVER commit dumps or large generated files)
+data/
+
+# Notebooks & OS
+.ipynb_checkpoints/
+.DS_Store
+*.log
